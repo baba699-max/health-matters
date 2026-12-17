@@ -89,7 +89,6 @@ function showStep(step) {
   const stepTitles = [
     ["FIRST, A LITTLE ABOUT YOU", "What's your color vibe?"],
     ["NEXT, A LITTLE ABOUT YOU", "How old are you?"],
-    ["YOUR HAPPY FOOD ADVENTURE", "What sounds fun to explore?"],
   ];
   stepKicker.textContent = editingOriginalProfile
     ? `EDIT YOUR ADVENTURE · STEP ${step} OF ${steps.length}`
@@ -135,25 +134,20 @@ continueButton.addEventListener("click", () => {
       document.querySelector(".age-options").scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
-    showStep(3);
-    return;
   }
   if (currentStep === 1) {
     showStep(2);
     return;
   }
 
-  const interests = [...form.querySelectorAll('input[name="interest"]:checked')].map(
-    (input) => input.value,
-  );
   const profile = {
     age: ageInput.value,
     theme:
       { boy: "blue", girl: "cherry", any: "pink" }[genderInput.value] ||
       editingOriginalProfile?.theme ||
       "pink",
-    interests,
-    setupVersion: 2,
+    interests: editingOriginalProfile?.interests || [],
+    setupVersion: 3,
   };
   editingOriginalProfile = null;
   let saveError = false;
@@ -184,9 +178,6 @@ function startEditing(profile) {
   genderInput.value = "";
   document.querySelectorAll(".gender-option").forEach((button) => {
     button.setAttribute("aria-pressed", "false");
-  });
-  form.querySelectorAll('input[name="interest"]').forEach((input) => {
-    input.checked = profile.interests.includes(input.value);
   });
   setTheme(profile.theme);
   showStep(1);
@@ -327,7 +318,7 @@ function loadSavedProfile() {
     if (profile?.age && Array.isArray(profile.interests)) {
       if (
         new URLSearchParams(window.location.search).get("edit") === "1" ||
-        profile.setupVersion !== 2
+        profile.setupVersion !== 3
       ) {
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
         startEditing(profile);
