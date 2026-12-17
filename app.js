@@ -25,9 +25,27 @@ const routineQuestions = [
 ];
 
 const accents = {
-  blue: { color: "#4c8fce", soft: "#edf6ff", glow: "rgba(76, 143, 206, .15)" },
-  cherry: { color: "#d94359", soft: "#fff0f1", glow: "rgba(217, 67, 89, .12)" },
-  pink: { color: "#e95d72", soft: "#fff0f1", glow: "rgba(233, 93, 114, .1)" },
+  blue: {
+    color: "#4c8fce",
+    soft: "#edf6ff",
+    glow: "rgba(76, 143, 206, .22)",
+    wallpaperStart: "#e7f2df",
+    wallpaperEnd: "#e4effa",
+  },
+  cherry: {
+    color: "#d94359",
+    soft: "#fff0f1",
+    glow: "rgba(217, 67, 89, .2)",
+    wallpaperStart: "#eaf3e3",
+    wallpaperEnd: "#f8e3e4",
+  },
+  pink: {
+    color: "#e95d72",
+    soft: "#fff0f1",
+    glow: "rgba(233, 93, 114, .1)",
+    wallpaperStart: "#eaf3e3",
+    wallpaperEnd: "#edf3df",
+  },
 };
 
 function setTheme(value) {
@@ -35,6 +53,8 @@ function setTheme(value) {
   document.documentElement.style.setProperty("--accent", accent.color);
   document.documentElement.style.setProperty("--accent-soft", accent.soft);
   document.documentElement.style.setProperty("--wallpaper-glow", accent.glow);
+  document.documentElement.style.setProperty("--wallpaper-start", accent.wallpaperStart);
+  document.documentElement.style.setProperty("--wallpaper-end", accent.wallpaperEnd);
   document.querySelector('meta[name="theme-color"]').content = "#e7f2dc";
 }
 

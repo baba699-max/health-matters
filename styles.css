@@ -13,6 +13,8 @@
   --accent: var(--pink);
   --accent-soft: #fff0f1;
   --wallpaper-glow: rgba(233, 93, 114, .1);
+  --wallpaper-start: #eaf3e3;
+  --wallpaper-end: #edf3df;
 }
 
 * { box-sizing: border-box; }
@@ -22,9 +24,9 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 86% 12%, var(--wallpaper-glow), transparent 35%),
+    radial-gradient(ellipse at 86% 12%, var(--wallpaper-glow), transparent 45%),
     radial-gradient(ellipse at 12% 13%, rgba(255,255,255,.52) 0 1px, transparent 2px) 0 0 / 27px 27px,
-    linear-gradient(135deg, #eaf3e3 0%, #e1efda 55%, #edf3df 100%);
+    linear-gradient(135deg, var(--wallpaper-start) 0%, #e1efda 55%, var(--wallpaper-end) 100%);
 }
 
 button, input { font: inherit; }
