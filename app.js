@@ -22,6 +22,11 @@ const routineQuestions = [
   { id: "breakfast", prompt: "Did you have breakfast today?" },
   { id: "rest", prompt: "Did you get a little time to rest today?" },
   { id: "food-fun", prompt: "Did you help choose or make a food today?" },
+  { id: "hand-wash", prompt: "Did you wash your hands before eating today?" },
+  { id: "new-flavor", prompt: "Did you try a new flavor or texture today?" },
+  { id: "slow-meal", prompt: "Did you take your time to enjoy a meal or snack?" },
+  { id: "body-cues", prompt: "Did you listen to your body when it felt hungry or full?" },
+  { id: "shared-food", prompt: "Did you share a meal or snack with someone today?" },
 ];
 
 const accents = {
