@@ -87,15 +87,13 @@ function showStep(step) {
   stepNumber.textContent = String(step);
   progressFill.style.width = `${(step / steps.length) * 100}%`;
   const stepTitles = [
-    ["FIRST, A LITTLE ABOUT YOU", "What's your color vibe?"],
+    ["FIRST, A LITTLE ABOUT YOU", "What's your gender?"],
     ["NEXT, A LITTLE ABOUT YOU", "How old are you?"],
   ];
   stepKicker.textContent = editingOriginalProfile
     ? `EDIT YOUR ADVENTURE · STEP ${step} OF ${steps.length}`
     : stepTitles[step - 1][0];
-  cardHeading.textContent = editingOriginalProfile
-    ? step === 1 ? "Your choices, your way!" : stepTitles[step - 1][1]
-    : stepTitles[step - 1][1];
+  cardHeading.textContent = stepTitles[step - 1][1];
   backButton.hidden = step === 1;
   cancelEditButton.hidden = !editingOriginalProfile;
   continueLabel.textContent = editingOriginalProfile
@@ -316,16 +314,10 @@ function loadSavedProfile() {
     if (!saved) return;
     const profile = JSON.parse(saved);
     if (profile?.age && Array.isArray(profile.interests)) {
-      if (
-        new URLSearchParams(window.location.search).get("edit") === "1" ||
-        profile.setupVersion !== 3
-      ) {
+      if (new URLSearchParams(window.location.search).get("edit") === "1") {
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
-        startEditing(profile);
-      } else {
-        setTheme(profile.theme);
-        showWelcome(profile);
       }
+      startEditing(profile);
     }
   } catch (error) {
     console.error("Could not load Health Matters preferences:", error);
