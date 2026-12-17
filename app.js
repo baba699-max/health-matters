@@ -218,36 +218,36 @@ function showWelcome(profile, saveError = false) {
           </div>
         </div>
         <div id="checkin-content">
-          ${todaysCheckin ? `
-            <p class="checkin-complete" role="status">Thanks for checking in today! Come back tomorrow if you'd like. 💚</p>
-          ` : `
-            <form id="routine-checkin-form">
-              <div class="routine-questions">
-                ${routineQuestions.map((question) => `
-                  <fieldset class="routine-question">
-                    <legend>${question.prompt}</legend>
-                    <div class="routine-options">
-                      ${[
-                        { value: "yes", label: "Yes" },
-                        { value: "a-little", label: "A little" },
-                        { value: "not-yet", label: "Not yet" },
-                      ].map((option) => `
-                        <label class="routine-option">
-                          <input type="radio" name="${question.id}" value="${option.value}" />
-                          <span>${option.label}</span>
-                        </label>
-                      `).join("")}
-                    </div>
-                  </fieldset>
-                `).join("")}
-              </div>
-              <div class="checkin-actions">
-                <button type="submit" class="checkin-save">Save check-in</button>
-                <button type="button" class="checkin-skip" id="skip-checkin">Skip for today</button>
-              </div>
-              <p class="checkin-status" id="checkin-status" role="status" aria-live="polite"></p>
-            </form>
-          `}
+          <form id="routine-checkin-form">
+            <div class="routine-questions">
+              ${routineQuestions.map((question) => `
+                <fieldset class="routine-question">
+                  <legend>${question.prompt}</legend>
+                  <div class="routine-options">
+                    ${[
+                      { value: "yes", label: "Yes" },
+                      { value: "a-little", label: "A little" },
+                      { value: "not-yet", label: "Not yet" },
+                    ].map((option) => `
+                      <label class="routine-option">
+                        <input type="radio" name="${question.id}" value="${option.value}" ${
+                          todaysCheckin?.answers?.[question.id] === option.value ? "checked" : ""
+                        } />
+                        <span>${option.label}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+                </fieldset>
+              `).join("")}
+            </div>
+            <div class="checkin-actions">
+              <button type="submit" class="checkin-save">${todaysCheckin ? "Update answers" : "Save check-in"}</button>
+              <button type="button" class="checkin-skip" id="skip-checkin">Skip for today</button>
+            </div>
+            <p class="checkin-status" id="checkin-status" role="status" aria-live="polite">${
+              todaysCheckin ? "You've checked in today. You can update your answers if you'd like." : ""
+            }</p>
+          </form>
         </div>
       </section>
       <div class="idea-heading">Pick a happy bite to explore</div>
@@ -291,8 +291,8 @@ function showWelcome(profile, saveError = false) {
           "health-matters-daily-checkin",
           JSON.stringify({ date: getTodayKey(), answers }),
         );
-        document.querySelector("#checkin-content").innerHTML =
-          '<p class="checkin-complete" role="status">Thanks for checking in today! Come back tomorrow if you\'d like. 💚</p>';
+        status.textContent = "Thanks for checking in today! You can update your answers anytime. 💚";
+        checkinForm.querySelector(".checkin-save").textContent = "Update answers";
       } catch (error) {
         console.error("Could not save today's Health Matters check-in:", error);
         status.textContent = "We couldn't save this check-in on your device. You can still keep exploring!";
