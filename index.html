@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#e7f2dc" />
+    <meta
+      name="description"
+      content="Health Matters makes exploring feel-good foods fun for kids."
+    />
+    <title>Health Matters — Happy food, happy you</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Health Matters home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <path class="apple-leaf" d="M33 13c1-8 9-10 15-9-1 7-5 12-14 12" />
+              <path class="apple-body" d="M32 20c-5-7-17-7-23 1-8 11 0 34 10 38 5 2 9-2 13-2s8 4 13 2c10-4 18-27 10-38-6-8-18-8-23-1Z" />
+              <path class="apple-stem" d="M32 19c0-5 2-8 5-10" />
+              <path class="apple-smile" d="M25 42c4 5 10 5 14 0" />
+              <circle class="apple-eye" cx="24" cy="34" r="2" />
+              <circle class="apple-eye" cx="41" cy="34" r="2" />
+            </svg>
+          </span>
+          <span>health<span class="brand-pink">matters</span></span>
+        </a>
+        <span class="topbar-note"><span class="sparkle">✦</span> Little steps, big smiles</span>
+      </header>
+
+      <section class="welcome-layout" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR HAPPY FOOD ADVENTURE</div>
+          <h1 id="welcome-title">Healthy can be<br /><span>so much fun.</span></h1>
+          <p class="intro">
+            Discover tasty foods, make feel-good choices, and find your very own happy plate.
+          </p>
+          <div class="mini-perks" aria-label="App highlights">
+            <span><span class="perk-icon">🍓</span> Yummy ideas</span>
+            <span><span class="perk-icon">🌈</span> Your kind of fun</span>
+          </div>
+        </div>
+
+        <div class="mascot-scene" aria-label="A smiling apple mascot">
+          <span class="orbit orbit-one">✦</span>
+          <span class="orbit orbit-two">♥</span>
+          <span class="orbit orbit-three">✧</span>
+          <span class="mascot-shadow"></span>
+          <svg class="hero-apple" viewBox="0 0 240 260" role="img" aria-labelledby="apple-title">
+            <title id="apple-title">A cheerful smiling red apple</title>
+            <path d="M120 59c3-29 26-38 49-33-4 24-19 38-47 38" fill="#6f9c50" stroke="#4d7537" stroke-width="5" stroke-linejoin="round" />
+            <path d="M120 77c-20-26-65-25-88 5-30 41-2 131 37 148 20 9 35-8 51-8s31 17 51 8c39-17 67-107 37-148-23-30-68-31-88-5Z" fill="#ef5d6e" stroke="#d9475a" stroke-width="6" stroke-linejoin="round" />
+            <path d="M120 72c-1-18 4-31 16-41" fill="none" stroke="#765039" stroke-width="8" stroke-linecap="round" />
+            <ellipse cx="79" cy="135" rx="8" ry="12" fill="#563b3b" />
+            <ellipse cx="162" cy="135" rx="8" ry="12" fill="#563b3b" />
+            <path d="M91 166c17 23 43 23 60 0" fill="none" stroke="#563b3b" stroke-width="7" stroke-linecap="round" />
+            <ellipse cx="61" cy="157" rx="13" ry="8" fill="#f98c91" opacity=".8" />
+            <ellipse cx="180" cy="157" rx="13" ry="8" fill="#f98c91" opacity=".8" />
+            <path d="M48 102c8-13 18-20 31-23" fill="none" stroke="#ff9da4" stroke-width="7" stroke-linecap="round" />
+          </svg>
+          <div class="mascot-caption"><span>Hi, friend!</span> Let's make healthy happy.</div>
+          <span class="scene-flower flower-a">✿</span>
+          <span class="scene-flower flower-b">✿</span>
+        </div>
+      </section>
+
+      <section class="onboarding-card" aria-labelledby="step-title">
+        <div class="card-heading">
+          <div>
+            <div class="step-kicker" id="step-kicker">FIRST, A LITTLE ABOUT YOU</div>
+            <h2 id="step-title">Let's make this yours!</h2>
+          </div>
+          <div class="step-count"><span id="step-number">1</span> <span class="step-divider">/</span> 2</div>
+        </div>
+
+        <div class="progress-track" aria-label="Onboarding progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <form id="onboarding-form">
+          <div class="form-step is-active" data-step="1">
+            <fieldset class="age-field">
+              <legend>How old are you?</legend>
+              <p class="field-hint">So we can share ideas that fit your age.</p>
+              <div class="age-options" role="group" aria-label="Choose your age">
+                <button class="age-option" type="button" data-age="5-7">5–7</button>
+                <button class="age-option" type="button" data-age="8-10">8–10</button>
+                <button class="age-option" type="button" data-age="11-13">11–13</button>
+                <button class="age-option" type="button" data-age="14+">14+</button>
+              </div>
+              <input id="age-value" name="age" type="hidden" />
+            </fieldset>
+
+            <fieldset class="gender-field">
+              <legend>How do you describe yourself? <span class="optional">(optional)</span></legend>
+              <p class="field-hint">This only changes the app colors. Choose what feels right for you.</p>
+              <div class="gender-options">
+                <button class="gender-option" type="button" data-gender="boy">
+                  <span class="color-swatch boy-swatch">✦</span>
+                  <span>Boy · blue</span>
+                </button>
+                <button class="gender-option" type="button" data-gender="girl">
+                  <span class="color-swatch girl-swatch">♥</span>
+                  <span>Girl · cherry red</span>
+                </button>
+                <button class="gender-option gender-any" type="button" data-gender="any">
+                  <span class="color-swatch any-swatch">✿</span>
+                  <span>Prefer not to say</span>
+                </button>
+              </div>
+              <input id="gender-value" name="gender" type="hidden" />
+            </fieldset>
+          </div>
+
+          <div class="form-step" data-step="2" hidden>
+            <fieldset>
+              <legend>What sounds fun to explore?</legend>
+              <p class="field-hint">Choose as many as you like. You can change these anytime.</p>
+              <div class="interest-options">
+                <label class="interest-option">
+                  <input type="checkbox" name="interest" value="snacks" />
+                  <span class="interest-emoji">🍉</span><span>Colorful snacks</span>
+                </label>
+                <label class="interest-option">
+                  <input type="checkbox" name="interest" value="breakfast" />
+                  <span class="interest-emoji">🥞</span><span>Power-up breakfasts</span>
+                </label>
+                <label class="interest-option">
+                  <input type="checkbox" name="interest" value="new-foods" />
+                  <span class="interest-emoji">🥑</span><span>Trying new foods</span>
+                </label>
+                <label class="interest-option">
+                  <input type="checkbox" name="interest" value="kitchen" />
+                  <span class="interest-emoji">🥣</span><span>Kitchen creations</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button type="button" class="back-button" id="back-button" hidden>← Back</button>
+            <button type="button" class="continue-button" id="continue-button">
+              <span id="continue-label">Let's go!</span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="privacy-note"><span aria-hidden="true">🔒</span> No account needed. Choices stay in this browser on this device.</div>
+      </section>
+
+      <footer class="page-footer">Good food is about feeling great, not being perfect <span>♥</span></footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
