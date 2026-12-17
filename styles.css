@@ -12,6 +12,7 @@
   --cream: #fffefa;
   --accent: var(--pink);
   --accent-soft: #fff0f1;
+  --wallpaper-glow: rgba(233, 93, 114, .1);
 }
 
 * { box-sizing: border-box; }
@@ -21,6 +22,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
+    radial-gradient(ellipse at 86% 12%, var(--wallpaper-glow), transparent 35%),
     radial-gradient(ellipse at 12% 13%, rgba(255,255,255,.52) 0 1px, transparent 2px) 0 0 / 27px 27px,
     linear-gradient(135deg, #eaf3e3 0%, #e1efda 55%, #edf3df 100%);
 }
@@ -85,7 +87,7 @@ h1 {
   font: 900 clamp(38px, 5vw, 58px)/.99 ui-rounded, "DM Sans", system-ui, sans-serif;
   letter-spacing: -2px;
 }
-h1 span { color: var(--pink); }
+h1 span { color: var(--accent); }
 .intro { max-width: 395px; margin-bottom: 20px; color: #66715f; font-size: 14px; line-height: 1.65; }
 .mini-perks { display: flex; flex-wrap: wrap; gap: 8px; }
 .mini-perks > span {

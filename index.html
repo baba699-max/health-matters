@@ -70,9 +70,9 @@
         <div class="card-heading">
           <div>
             <div class="step-kicker" id="step-kicker">FIRST, A LITTLE ABOUT YOU</div>
-            <h2 id="step-title">Let's make this yours!</h2>
+            <h2 id="step-title">What's your color vibe?</h2>
           </div>
-          <div class="step-count"><span id="step-number">1</span> <span class="step-divider">/</span> 2</div>
+          <div class="step-count"><span id="step-number">1</span> <span class="step-divider">/</span> 3</div>
         </div>
 
         <div class="progress-track" aria-label="Onboarding progress">
@@ -81,21 +81,9 @@
 
         <form id="onboarding-form">
           <div class="form-step is-active" data-step="1">
-            <fieldset class="age-field">
-              <legend>How old are you?</legend>
-              <p class="field-hint">So we can share ideas that fit your age.</p>
-              <div class="age-options" role="group" aria-label="Choose your age">
-                <button class="age-option" type="button" data-age="5-7">5–7</button>
-                <button class="age-option" type="button" data-age="8-10">8–10</button>
-                <button class="age-option" type="button" data-age="11-13">11–13</button>
-                <button class="age-option" type="button" data-age="14+">14+</button>
-              </div>
-              <input id="age-value" name="age" type="hidden" />
-            </fieldset>
-
             <fieldset class="gender-field">
-              <legend>How do you describe yourself? <span class="optional">(optional)</span></legend>
-              <p class="field-hint">This only changes the app colors. Choose what feels right for you.</p>
+              <legend>What's your gender? <span class="optional">(optional)</span></legend>
+              <p class="field-hint">This only chooses your colors. We don't save your gender.</p>
               <div class="gender-options">
                 <button class="gender-option" type="button" data-gender="boy">
                   <span class="color-swatch boy-swatch">✦</span>
@@ -115,6 +103,20 @@
           </div>
 
           <div class="form-step" data-step="2" hidden>
+            <fieldset class="age-field">
+              <legend>How old are you?</legend>
+              <p class="field-hint">So we can share ideas that fit your age.</p>
+              <div class="age-options" role="group" aria-label="Choose your age">
+                <button class="age-option" type="button" data-age="5-7">5–7</button>
+                <button class="age-option" type="button" data-age="8-10">8–10</button>
+                <button class="age-option" type="button" data-age="11-13">11–13</button>
+                <button class="age-option" type="button" data-age="14+">14+</button>
+              </div>
+              <input id="age-value" name="age" type="hidden" />
+            </fieldset>
+          </div>
+
+          <div class="form-step" data-step="3" hidden>
             <fieldset>
               <legend>What sounds fun to explore?</legend>
               <p class="field-hint">Choose as many as you like. You can change these anytime.</p>
@@ -144,7 +146,7 @@
             <button type="button" class="back-button cancel-edit-button" id="cancel-edit-button" hidden>← Back to my day</button>
             <button type="button" class="back-button" id="back-button" hidden>← Back</button>
             <button type="button" class="continue-button" id="continue-button">
-              <span id="continue-label">Let's go!</span><span aria-hidden="true">→</span>
+              <span id="continue-label">Next</span><span aria-hidden="true">→</span>
             </button>
           </div>
         </form>

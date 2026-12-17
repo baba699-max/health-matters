@@ -25,15 +25,16 @@ const routineQuestions = [
 ];
 
 const accents = {
-  blue: { color: "#4c8fce", soft: "#edf6ff" },
-  cherry: { color: "#d94359", soft: "#fff0f1" },
-  pink: { color: "#e95d72", soft: "#fff0f1" },
+  blue: { color: "#4c8fce", soft: "#edf6ff", glow: "rgba(76, 143, 206, .15)" },
+  cherry: { color: "#d94359", soft: "#fff0f1", glow: "rgba(217, 67, 89, .12)" },
+  pink: { color: "#e95d72", soft: "#fff0f1", glow: "rgba(233, 93, 114, .1)" },
 };
 
 function setTheme(value) {
   const accent = accents[value] || accents.pink;
   document.documentElement.style.setProperty("--accent", accent.color);
   document.documentElement.style.setProperty("--accent-soft", accent.soft);
+  document.documentElement.style.setProperty("--wallpaper-glow", accent.glow);
   document.querySelector('meta[name="theme-color"]').content = "#e7f2dc";
 }
 
@@ -64,20 +65,23 @@ function showStep(step) {
     element.classList.toggle("is-active", active);
   });
   stepNumber.textContent = String(step);
-  progressFill.style.width = step === 1 ? "50%" : "100%";
+  progressFill.style.width = `${(step / steps.length) * 100}%`;
+  const stepTitles = [
+    ["FIRST, A LITTLE ABOUT YOU", "What's your color vibe?"],
+    ["NEXT, A LITTLE ABOUT YOU", "How old are you?"],
+    ["YOUR HAPPY FOOD ADVENTURE", "What sounds fun to explore?"],
+  ];
   stepKicker.textContent = editingOriginalProfile
-    ? "EDIT YOUR ADVENTURE"
-    : step === 1
-      ? "FIRST, A LITTLE ABOUT YOU"
-      : "YOUR HAPPY FOOD ADVENTURE";
+    ? `EDIT YOUR ADVENTURE · STEP ${step} OF ${steps.length}`
+    : stepTitles[step - 1][0];
   cardHeading.textContent = editingOriginalProfile
-    ? step === 1 ? "Your choices, your way!" : "What sounds fun to explore?"
-    : step === 1 ? "Let's make this yours!" : "Pick what makes you smile!";
+    ? step === 1 ? "Your choices, your way!" : stepTitles[step - 1][1]
+    : stepTitles[step - 1][1];
   backButton.hidden = step === 1;
   cancelEditButton.hidden = !editingOriginalProfile;
   continueLabel.textContent = editingOriginalProfile
-    ? step === 1 ? "Next" : "Save changes"
-    : step === 1 ? "Let's go!" : "Make it mine!";
+    ? step === steps.length ? "Save changes" : "Next"
+    : step === steps.length ? "Show me!" : "Next";
   message.textContent = "";
 }
 
@@ -105,12 +109,16 @@ document.querySelectorAll(".gender-option").forEach((button) => {
 });
 
 continueButton.addEventListener("click", () => {
-  if (currentStep === 1) {
+  if (currentStep === 2) {
     if (!ageInput.value) {
       message.textContent = "Choose an age group to get started.";
       document.querySelector(".age-options").scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
+    showStep(3);
+    return;
+  }
+  if (currentStep === 1) {
     showStep(2);
     return;
   }
@@ -120,8 +128,12 @@ continueButton.addEventListener("click", () => {
   );
   const profile = {
     age: ageInput.value,
-    theme: { boy: "blue", girl: "cherry", any: "pink" }[genderInput.value] || "pink",
+    theme:
+      { boy: "blue", girl: "cherry", any: "pink" }[genderInput.value] ||
+      editingOriginalProfile?.theme ||
+      "pink",
     interests,
+    setupVersion: 2,
   };
   editingOriginalProfile = null;
   let saveError = false;
@@ -134,7 +146,7 @@ continueButton.addEventListener("click", () => {
   showWelcome(profile, saveError);
 });
 
-backButton.addEventListener("click", () => showStep(1));
+backButton.addEventListener("click", () => showStep(Math.max(currentStep - 1, 1)));
 cancelEditButton.addEventListener("click", () => {
   const profile = editingOriginalProfile;
   if (profile) {
@@ -149,10 +161,9 @@ function startEditing(profile) {
   document.querySelectorAll(".age-option").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.age === profile.age));
   });
-  const gender = { blue: "boy", cherry: "girl", pink: "any" }[profile.theme] || "any";
-  genderInput.value = gender;
+  genderInput.value = "";
   document.querySelectorAll(".gender-option").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.gender === gender));
+    button.setAttribute("aria-pressed", "false");
   });
   form.querySelectorAll('input[name="interest"]').forEach((input) => {
     input.checked = profile.interests.includes(input.value);
@@ -162,6 +173,7 @@ function startEditing(profile) {
 }
 
 function showWelcome(profile, saveError = false) {
+  setTheme(profile.theme);
   const card = document.querySelector(".onboarding-card");
   const todaysCheckin = getTodaysCheckin();
   const ideas = [
@@ -256,7 +268,7 @@ function showWelcome(profile, saveError = false) {
       );
       const status = document.querySelector("#checkin-status");
       if (Object.keys(answers).length === 0) {
-        status.textContent = "Choose any answer you like, or skip for today.";
+        status.textContent = "Choose an answer, or skip for today.";
         return;
       }
 
@@ -293,7 +305,10 @@ function loadSavedProfile() {
     if (!saved) return;
     const profile = JSON.parse(saved);
     if (profile?.age && Array.isArray(profile.interests)) {
-      if (new URLSearchParams(window.location.search).get("edit") === "1") {
+      if (
+        new URLSearchParams(window.location.search).get("edit") === "1" ||
+        profile.setupVersion !== 2
+      ) {
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
         startEditing(profile);
       } else {
