@@ -11,6 +11,11 @@ const progressFill = document.querySelector("#progress-fill");
 const stepKicker = document.querySelector("#step-kicker");
 const cardHeading = document.querySelector("#step-title");
 let currentStep = 1;
+const routineQuestions = [
+  { id: "food", prompt: "Have you had a meal or snack today?" },
+  { id: "water", prompt: "Have you had some water today?" },
+  { id: "play", prompt: "Did you get a chance to move or play?" },
+];
 
 const accents = {
   blue: { color: "#4c8fce", soft: "#edf6ff" },
@@ -23,6 +28,25 @@ function setTheme(value) {
   document.documentElement.style.setProperty("--accent", accent.color);
   document.documentElement.style.setProperty("--accent-soft", accent.soft);
   document.querySelector('meta[name="theme-color"]').content = "#e7f2dc";
+}
+
+function getTodayKey() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
+function getTodaysCheckin() {
+  try {
+    const saved = localStorage.getItem("health-matters-daily-checkin");
+    if (!saved) return null;
+    const checkin = JSON.parse(saved);
+    return checkin?.date === getTodayKey() ? checkin : null;
+  } catch (error) {
+    console.error("Could not load today's Health Matters check-in:", error);
+    return null;
+  }
 }
 
 function showStep(step) {
@@ -97,6 +121,7 @@ backButton.addEventListener("click", () => showStep(1));
 
 function showWelcome(profile, saveError = false) {
   const card = document.querySelector(".onboarding-card");
+  const todaysCheckin = getTodaysCheckin();
   const ideas = [
     { emoji: "🍓", title: "Berry breakfast", detail: "Yogurt, oats & berries" },
     { emoji: "🥕", title: "Rainbow crunch", detail: "Carrot, cucumber & hummus" },
@@ -116,6 +141,47 @@ function showWelcome(profile, saveError = false) {
         <span class="quest-icon" aria-hidden="true">🌈</span>
         <div><strong>Today's tiny mission</strong><p>Can you spot three different colors on your plate? Every color is a fun new discovery.</p></div>
       </div>
+      <section class="checkin-card" id="routine-checkin" aria-labelledby="checkin-title">
+        <div class="checkin-heading">
+          <span class="checkin-emoji" aria-hidden="true">🌼</span>
+          <div>
+            <h3 id="checkin-title">A little daily check-in <span>(optional)</span></h3>
+            <p>How's your day going? There are no right or wrong answers.</p>
+          </div>
+        </div>
+        <div id="checkin-content">
+          ${todaysCheckin ? `
+            <p class="checkin-complete" role="status">Thanks for checking in today! Come back tomorrow if you'd like. 💚</p>
+          ` : `
+            <form id="routine-checkin-form">
+              <div class="routine-questions">
+                ${routineQuestions.map((question) => `
+                  <fieldset class="routine-question">
+                    <legend>${question.prompt}</legend>
+                    <div class="routine-options">
+                      ${[
+                        { value: "yes", label: "Yes" },
+                        { value: "a-little", label: "A little" },
+                        { value: "not-yet", label: "Not yet" },
+                      ].map((option) => `
+                        <label class="routine-option">
+                          <input type="radio" name="${question.id}" value="${option.value}" />
+                          <span>${option.label}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                  </fieldset>
+                `).join("")}
+              </div>
+              <div class="checkin-actions">
+                <button type="submit" class="checkin-save">Save check-in</button>
+                <button type="button" class="checkin-skip" id="skip-checkin">Skip for today</button>
+              </div>
+              <p class="checkin-status" id="checkin-status" role="status" aria-live="polite"></p>
+            </form>
+          `}
+        </div>
+      </section>
       <div class="idea-heading">Pick a happy bite to explore</div>
       <div class="idea-grid">
         ${ideas.map((idea, index) => `
@@ -132,6 +198,38 @@ function showWelcome(profile, saveError = false) {
     </div>
   `;
   document.querySelector("#edit-choices").addEventListener("click", () => window.location.reload());
+  const checkinForm = document.querySelector("#routine-checkin-form");
+  if (checkinForm) {
+    checkinForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answers = Object.fromEntries(
+        [...checkinForm.querySelectorAll('input[type="radio"]:checked')].map((input) => [
+          input.name,
+          input.value,
+        ]),
+      );
+      const status = document.querySelector("#checkin-status");
+      if (Object.keys(answers).length === 0) {
+        status.textContent = "Choose any answer you like, or skip for today.";
+        return;
+      }
+
+      try {
+        localStorage.setItem(
+          "health-matters-daily-checkin",
+          JSON.stringify({ date: getTodayKey(), answers }),
+        );
+        document.querySelector("#checkin-content").innerHTML =
+          '<p class="checkin-complete" role="status">Thanks for checking in today! Come back tomorrow if you\'d like. 💚</p>';
+      } catch (error) {
+        console.error("Could not save today's Health Matters check-in:", error);
+        status.textContent = "We couldn't save this check-in on your device. You can still keep exploring!";
+      }
+    });
+    document.querySelector("#skip-checkin").addEventListener("click", () => {
+      document.querySelector("#routine-checkin").hidden = true;
+    });
+  }
   document.querySelectorAll(".idea-card").forEach((button) => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".idea-card").forEach((idea) => {
