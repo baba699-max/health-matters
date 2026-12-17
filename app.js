@@ -5,16 +5,23 @@ const genderInput = document.querySelector("#gender-value");
 const continueButton = document.querySelector("#continue-button");
 const continueLabel = document.querySelector("#continue-label");
 const backButton = document.querySelector("#back-button");
+const cancelEditButton = document.querySelector("#cancel-edit-button");
 const message = document.querySelector("#form-message");
 const stepNumber = document.querySelector("#step-number");
 const progressFill = document.querySelector("#progress-fill");
 const stepKicker = document.querySelector("#step-kicker");
 const cardHeading = document.querySelector("#step-title");
 let currentStep = 1;
+let editingOriginalProfile = null;
 const routineQuestions = [
   { id: "food", prompt: "Have you had a meal or snack today?" },
   { id: "water", prompt: "Have you had some water today?" },
   { id: "play", prompt: "Did you get a chance to move or play?" },
+  { id: "colorful", prompt: "Did you enjoy a colorful food today?" },
+  { id: "fruit-veg", prompt: "Did you enjoy a fruit or veggie today?" },
+  { id: "breakfast", prompt: "Did you have breakfast today?" },
+  { id: "rest", prompt: "Did you get a little time to rest today?" },
+  { id: "food-fun", prompt: "Did you help choose or make a food today?" },
 ];
 
 const accents = {
@@ -58,10 +65,19 @@ function showStep(step) {
   });
   stepNumber.textContent = String(step);
   progressFill.style.width = step === 1 ? "50%" : "100%";
-  stepKicker.textContent = step === 1 ? "FIRST, A LITTLE ABOUT YOU" : "YOUR HAPPY FOOD ADVENTURE";
-  cardHeading.textContent = step === 1 ? "Let's make this yours!" : "Pick what makes you smile!";
+  stepKicker.textContent = editingOriginalProfile
+    ? "EDIT YOUR ADVENTURE"
+    : step === 1
+      ? "FIRST, A LITTLE ABOUT YOU"
+      : "YOUR HAPPY FOOD ADVENTURE";
+  cardHeading.textContent = editingOriginalProfile
+    ? step === 1 ? "Your choices, your way!" : "What sounds fun to explore?"
+    : step === 1 ? "Let's make this yours!" : "Pick what makes you smile!";
   backButton.hidden = step === 1;
-  continueLabel.textContent = step === 1 ? "Let's go!" : "Make it mine!";
+  cancelEditButton.hidden = !editingOriginalProfile;
+  continueLabel.textContent = editingOriginalProfile
+    ? step === 1 ? "Next" : "Save changes"
+    : step === 1 ? "Let's go!" : "Make it mine!";
   message.textContent = "";
 }
 
@@ -107,6 +123,7 @@ continueButton.addEventListener("click", () => {
     theme: { boy: "blue", girl: "cherry", any: "pink" }[genderInput.value] || "pink",
     interests,
   };
+  editingOriginalProfile = null;
   let saveError = false;
   try {
     localStorage.setItem("health-matters-profile", JSON.stringify(profile));
@@ -118,6 +135,31 @@ continueButton.addEventListener("click", () => {
 });
 
 backButton.addEventListener("click", () => showStep(1));
+cancelEditButton.addEventListener("click", () => {
+  const profile = editingOriginalProfile;
+  if (profile) {
+    editingOriginalProfile = null;
+    showWelcome(profile);
+  }
+});
+
+function startEditing(profile) {
+  editingOriginalProfile = profile;
+  ageInput.value = profile.age;
+  document.querySelectorAll(".age-option").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.age === profile.age));
+  });
+  const gender = { blue: "boy", cherry: "girl", pink: "any" }[profile.theme] || "any";
+  genderInput.value = gender;
+  document.querySelectorAll(".gender-option").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.gender === gender));
+  });
+  form.querySelectorAll('input[name="interest"]').forEach((input) => {
+    input.checked = profile.interests.includes(input.value);
+  });
+  setTheme(profile.theme);
+  showStep(1);
+}
 
 function showWelcome(profile, saveError = false) {
   const card = document.querySelector(".onboarding-card");
@@ -197,7 +239,11 @@ function showWelcome(profile, saveError = false) {
       <p class="dashboard-note">These are just ideas—there's no right or wrong way to eat. Try new foods with a grown-up.</p>
     </div>
   `;
-  document.querySelector("#edit-choices").addEventListener("click", () => window.location.reload());
+  document.querySelector("#edit-choices").addEventListener("click", () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("edit", "1");
+    window.location.assign(url);
+  });
   const checkinForm = document.querySelector("#routine-checkin-form");
   if (checkinForm) {
     checkinForm.addEventListener("submit", (event) => {
@@ -247,8 +293,13 @@ function loadSavedProfile() {
     if (!saved) return;
     const profile = JSON.parse(saved);
     if (profile?.age && Array.isArray(profile.interests)) {
-      setTheme(profile.theme);
-      showWelcome(profile);
+      if (new URLSearchParams(window.location.search).get("edit") === "1") {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+        startEditing(profile);
+      } else {
+        setTheme(profile.theme);
+        showWelcome(profile);
+      }
     }
   } catch (error) {
     console.error("Could not load Health Matters preferences:", error);
