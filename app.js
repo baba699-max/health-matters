@@ -199,13 +199,15 @@ function updateRoutineTips(answers) {
   list.replaceChildren();
 
   routineQuestions.forEach((question) => {
-    const tip = question.tips[answers[question.id]];
+    const answer = answers[question.id];
+    const tip = question.tips[answer];
     if (!tip) return;
 
     const item = document.createElement("li");
     const prompt = document.createElement("strong");
     const suggestion = document.createElement("span");
-    prompt.textContent = question.prompt;
+    const answerLabel = { yes: "Yes", "a-little": "A little", "not-yet": "Not yet" }[answer];
+    prompt.textContent = `${question.prompt} — ${answerLabel}`;
     suggestion.textContent = tip;
     item.append(prompt, suggestion);
     list.append(item);
@@ -381,7 +383,7 @@ function showWelcome(profile, saveError = false) {
             }</p>
           </form>
           <section class="routine-tips" id="routine-tips" aria-live="polite" hidden>
-            <h4>Quick tips for your picks</h4>
+            <h4>Tips based on your answers</h4>
             <ul id="routine-tip-list"></ul>
           </section>
         </div>
