@@ -265,7 +265,9 @@ legend { padding: 0; font: 800 14px ui-rounded, "DM Sans", system-ui, sans-serif
 .checkin-heading h3 { margin: 0; font: 800 13px ui-rounded, "DM Sans", system-ui, sans-serif; }
 .checkin-heading h3 span { color: #929687; font: 600 10px "DM Sans", system-ui, sans-serif; }
 .checkin-heading p { margin: 3px 0 0; color: #7b8473; font-size: 10px; }
-.routine-questions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 13px; }
+.routine-question-page[hidden] { display: none; }
+.routine-page-range { margin: 12px 0 0; color: #7b8473; font-size: 10px; font-weight: 700; }
+.routine-questions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 10px; }
 .routine-question legend { min-height: 33px; font-size: 11px; line-height: 1.4; }
 .routine-options { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
 .routine-option { position: relative; cursor: pointer; }
@@ -273,7 +275,10 @@ legend { padding: 0; font: 800 14px ui-rounded, "DM Sans", system-ui, sans-serif
 .routine-option span { display: inline-flex; min-height: 28px; align-items: center; padding: 5px 8px; border: 1px solid #e8e9df; border-radius: 9px; color: #71796c; font-size: 10px; font-weight: 700; }
 .routine-option input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .routine-option input:focus-visible + span { outline: 3px solid #deb75d; outline-offset: 2px; }
-.checkin-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.routine-page-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.routine-page-count { flex: 1; color: #7b8473; font-size: 10px; text-align: center; }
+.routine-page-button { min-height: 32px; padding: 6px 10px; border: 1px solid #e8e9df; border-radius: 9px; background: white; color: #687560; cursor: pointer; font-size: 10px; font-weight: 700; }
+.checkin-skip { margin-top: 8px; }
 .checkin-save { min-height: 32px; padding: 6px 12px; border: 0; border-radius: 9px; background: var(--accent); color: white; cursor: pointer; font-size: 10px; font-weight: 800; }
 .checkin-skip { border: 0; background: transparent; color: #7b8473; cursor: pointer; font-size: 10px; font-weight: 700; }
 .checkin-status, .checkin-complete { margin: 8px 0 0; color: var(--accent); font-size: 10px; font-weight: 700; }

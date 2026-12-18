@@ -132,6 +132,13 @@ const routineQuestions = [
     },
   },
 ];
+const routinePageSizes = [5, 4, 4];
+let nextRoutineQuestion = 0;
+const routineQuestionPages = routinePageSizes.map((pageSize) => {
+  const page = routineQuestions.slice(nextRoutineQuestion, nextRoutineQuestion + pageSize);
+  nextRoutineQuestion += pageSize;
+  return page;
+});
 
 const accents = {
   blue: {
@@ -353,31 +360,43 @@ function showWelcome(profile, saveError = false) {
         </div>
         <div id="checkin-content">
           <form id="routine-checkin-form">
-            <div class="routine-questions">
-              ${routineQuestions.map((question) => `
-                <fieldset class="routine-question">
-                  <legend>${question.prompt}</legend>
-                  <div class="routine-options">
-                    ${[
-                      { value: "yes", label: "Yes" },
-                      { value: "a-little", label: "A little" },
-                      { value: "not-yet", label: "Not yet" },
-                    ].map((option) => `
-                      <label class="routine-option">
-                        <input type="radio" name="${question.id}" value="${option.value}" ${
-                          todaysCheckin?.answers?.[question.id] === option.value ? "checked" : ""
-                        } />
-                        <span>${option.label}</span>
-                      </label>
-                    `).join("")}
-                  </div>
-                </fieldset>
-              `).join("")}
+            ${routineQuestionPages.map((questions, pageIndex) => `
+              <div class="routine-question-page" data-routine-page="${pageIndex}"${pageIndex === 0 ? "" : " hidden"}>
+                <p class="routine-page-range">Questions ${routinePageSizes
+                  .slice(0, pageIndex)
+                  .reduce((total, size) => total + size, 1)}–${routinePageSizes
+                    .slice(0, pageIndex + 1)
+                    .reduce((total, size) => total + size, 0)} of ${routineQuestions.length}</p>
+                <div class="routine-questions">
+                  ${questions.map((question) => `
+                    <fieldset class="routine-question">
+                      <legend>${question.prompt}</legend>
+                      <div class="routine-options">
+                        ${[
+                          { value: "yes", label: "Yes" },
+                          { value: "a-little", label: "A little" },
+                          { value: "not-yet", label: "Not yet" },
+                        ].map((option) => `
+                          <label class="routine-option">
+                            <input type="radio" name="${question.id}" value="${option.value}" ${
+                              todaysCheckin?.answers?.[question.id] === option.value ? "checked" : ""
+                            } />
+                            <span>${option.label}</span>
+                          </label>
+                        `).join("")}
+                      </div>
+                    </fieldset>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+            <div class="routine-page-actions">
+              <button type="button" class="routine-page-button" id="routine-page-back" hidden>← Back</button>
+              <span class="routine-page-count" id="routine-page-count">Page 1 of ${routineQuestionPages.length}</span>
+              <button type="button" class="routine-page-button" id="routine-page-next">Next →</button>
+              <button type="submit" class="checkin-save" id="routine-page-save" hidden>${todaysCheckin ? "Update answers" : "Save check-in"}</button>
             </div>
-            <div class="checkin-actions">
-              <button type="submit" class="checkin-save">${todaysCheckin ? "Update answers" : "Save check-in"}</button>
-              <button type="button" class="checkin-skip" id="skip-checkin">Skip for today</button>
-            </div>
+            <button type="button" class="checkin-skip" id="skip-checkin">Skip for today</button>
             <p class="checkin-status" id="checkin-status" role="status" aria-live="polite">${
               todaysCheckin ? "You've checked in today. You can update your answers if you'd like." : ""
             }</p>
@@ -410,6 +429,24 @@ function showWelcome(profile, saveError = false) {
   });
   const checkinForm = document.querySelector("#routine-checkin-form");
   if (checkinForm) {
+    const routinePages = [...checkinForm.querySelectorAll(".routine-question-page")];
+    const pageBackButton = document.querySelector("#routine-page-back");
+    const pageNextButton = document.querySelector("#routine-page-next");
+    const pageSaveButton = document.querySelector("#routine-page-save");
+    const pageCount = document.querySelector("#routine-page-count");
+    let activeRoutinePage = 0;
+    const showRoutinePage = (pageIndex) => {
+      activeRoutinePage = pageIndex;
+      routinePages.forEach((page, index) => {
+        page.hidden = index !== activeRoutinePage;
+      });
+      pageBackButton.hidden = activeRoutinePage === 0;
+      pageNextButton.hidden = activeRoutinePage === routinePages.length - 1;
+      pageSaveButton.hidden = activeRoutinePage !== routinePages.length - 1;
+      pageCount.textContent = `Page ${activeRoutinePage + 1} of ${routinePages.length}`;
+    };
+    pageBackButton.addEventListener("click", () => showRoutinePage(activeRoutinePage - 1));
+    pageNextButton.addEventListener("click", () => showRoutinePage(activeRoutinePage + 1));
     updateRoutineTips(todaysCheckin?.answers || {});
     checkinForm.addEventListener("change", () => {
       const answers = Object.fromEntries(
