@@ -51,6 +51,13 @@ const accents = {
     wallpaperStart: "#eaf3e3",
     wallpaperEnd: "#edf3df",
   },
+  green: {
+    color: "#6b9653",
+    soft: "#eef5e8",
+    glow: "rgba(107, 150, 83, .18)",
+    wallpaperStart: "#edf4df",
+    wallpaperEnd: "#dfeeda",
+  },
 };
 
 function setTheme(value) {
@@ -125,7 +132,7 @@ document.querySelectorAll(".gender-option").forEach((button) => {
     document.querySelectorAll(".gender-option").forEach((option) => {
       option.setAttribute("aria-pressed", String(option === button));
     });
-    const theme = { boy: "blue", girl: "cherry", any: "pink" }[button.dataset.gender];
+    const theme = { boy: "blue", girl: "cherry", any: "green" }[button.dataset.gender];
     setTheme(theme);
   });
 });
@@ -146,7 +153,7 @@ continueButton.addEventListener("click", () => {
   const profile = {
     age: ageInput.value,
     theme:
-      { boy: "blue", girl: "cherry", any: "pink" }[genderInput.value] ||
+      { boy: "blue", girl: "cherry", any: "green" }[genderInput.value] ||
       editingOriginalProfile?.theme ||
       "pink",
     interests: editingOriginalProfile?.interests || [],
