@@ -279,6 +279,15 @@ legend { padding: 0; font: 800 14px ui-rounded, "DM Sans", system-ui, sans-serif
 .routine-page-count { flex: 1; color: #7b8473; font-size: 10px; text-align: center; }
 .routine-page-button { min-height: 32px; padding: 6px 10px; border: 1px solid #e8e9df; border-radius: 9px; background: white; color: #687560; cursor: pointer; font-size: 10px; font-weight: 700; }
 .checkin-skip { margin-top: 8px; }
+.fruit-recipes-page[hidden] { display: none; }
+.fruit-recipes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.fruit-recipe { padding: 12px; border: 1px solid #e8e9df; border-radius: 12px; background: #fff; color: #687560; font-size: 10px; line-height: 1.5; }
+.fruit-recipe h4 { margin: 0 0 4px; color: var(--accent); font: 800 13px ui-rounded, "DM Sans", system-ui, sans-serif; }
+.fruit-recipe h5 { margin: 10px 0 4px; color: #3f4b39; font: 800 10px "DM Sans", system-ui, sans-serif; }
+.fruit-recipe p { margin: 5px 0; }
+.fruit-recipe ul, .fruit-recipe ol { margin: 4px 0 0; padding-left: 17px; }
+.fruit-recipe li + li { margin-top: 4px; }
+.fruit-recipe-warning, .fruit-recipe-cleanup { padding: 8px; border-radius: 8px; background: #fff3dc; color: #79531f; }
 .checkin-save { min-height: 32px; padding: 6px 12px; border: 0; border-radius: 9px; background: var(--accent); color: white; cursor: pointer; font-size: 10px; font-weight: 800; }
 .checkin-skip { border: 0; background: transparent; color: #7b8473; cursor: pointer; font-size: 10px; font-weight: 700; }
 .checkin-status, .checkin-complete { margin: 8px 0 0; color: var(--accent); font-size: 10px; font-weight: 700; }
@@ -289,8 +298,17 @@ legend { padding: 0; font: 800 14px ui-rounded, "DM Sans", system-ui, sans-serif
 .routine-tips ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .routine-tips li { display: grid; gap: 2px; color: #687560; font-size: 10px; line-height: 1.45; }
 .routine-tips li strong { color: #3f4b39; font-size: 10px; }
+.past-days-toggle { margin-top: 12px; padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 11px; font-weight: 800; }
+.past-days-panel { display: grid; gap: 8px; margin-top: 9px; padding: 10px; border-radius: 10px; background: #f7f8f2; }
+.past-days-panel[hidden] { display: none; }
+.past-days-panel > p { margin: 0; color: #7b8473; font-size: 10px; }
+.past-day { padding: 8px 10px; border: 1px solid #e8e9df; border-radius: 9px; background: #fff; }
+.past-day summary { color: #3f4b39; cursor: pointer; font-size: 11px; font-weight: 800; }
+.past-day ul { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+.past-day li { display: grid; gap: 2px; color: #687560; font-size: 10px; line-height: 1.45; }
+.past-day li strong { color: #3f4b39; }
 .idea-heading { margin: 14px 0 8px; font: 800 13px ui-rounded, "DM Sans", system-ui, sans-serif; }
-.idea-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.idea-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .idea-card { display: flex; min-height: 94px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 11px; border: 1px solid #e8e9df; border-radius: 12px; background: white; text-align: left; cursor: pointer; transition: .18s ease; }
 .idea-card:hover, .idea-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
 .idea-card .idea-emoji { font-size: 20px; }
@@ -345,6 +363,7 @@ legend { padding: 0; font: 800 14px ui-rounded, "DM Sans", system-ui, sans-serif
   .interest-options { grid-template-columns: 1fr; gap: 7px; margin-top: 10px; }
   .interest-option { min-height: 46px; }
   .idea-grid { grid-template-columns: 1fr; }
+  .fruit-recipes { grid-template-columns: 1fr; }
   .idea-card { min-height: 66px; display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; }
   .idea-card .idea-emoji { grid-row: span 2; }
   .routine-questions { grid-template-columns: 1fr; gap: 11px; }

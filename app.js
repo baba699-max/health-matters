@@ -133,12 +133,49 @@ const routineQuestions = [
   },
 ];
 const routinePageSizes = [5, 4, 4];
+const checkinHistoryKey = "health-matters-checkin-history";
 let nextRoutineQuestion = 0;
 const routineQuestionPages = routinePageSizes.map((pageSize) => {
   const page = routineQuestions.slice(nextRoutineQuestion, nextRoutineQuestion + pageSize);
   nextRoutineQuestion += pageSize;
   return page;
 });
+const fruitRecipes = [
+  {
+    title: "Fresh rainbow fruit salad",
+    description: "A colorful fruit bowl with no added sugar.",
+    ingredients: [
+      "About 450 g (1 lb) fresh fruit: strawberries, seedless green grapes, blueberries, and/or mandarin segments.",
+    ],
+    steps: [
+      "Wash the fruit under cool running water and pat it dry.",
+      "Ask a grown-up to cut the fruit into small, easy-to-eat pieces. Cut grapes lengthwise into quarters for young children.",
+      "Mix the fruit gently in a bowl and enjoy. No sugar syrup or skewers needed.",
+    ],
+  },
+  {
+    title: "Candied fruit · grown-up only",
+    description: "A sugary occasional treat—not the healthy fruit salad.",
+    warning:
+      "Hot sugar at 150°C (300°F) can cause severe burns. A grown-up must do every cooking and dipping step; children should stay away from the stove, hot pan, syrup, and skewers. The hard coating and skewers can also be a choking or tooth hazard.",
+    ingredients: [
+      "450 g (1 lb) firm fresh fruit: strawberries, seedless green grapes, blueberries, or mandarin segments.",
+      "400 g (2 cups) granulated sugar and 240 ml (1 cup) water.",
+      "Equipment for the adult: wooden or bamboo skewers, a small heavy-bottomed saucepan, candy thermometer, and a bowl of ice water.",
+    ],
+    steps: [
+      "An adult washes the fruit and pats it completely dry.",
+      "An adult threads 2–3 pieces of fruit onto each skewer. Children should not handle the skewers.",
+      "An adult sets a bowl of ice water beside the stove, well away from children.",
+      "An adult heats the sugar and water in the saucepan over medium heat. Do not stir after heating begins; gently swirl the pan if crystals form on its sides.",
+      "An adult uses a candy thermometer to check for 150°C (300°F). Do not test hot syrup by hand or with a drop in ice water.",
+      "An adult turns off the heat, carefully dips the fruit, and cools it using the ice bath. Keep children away until the fruit and coating are completely cool.",
+      "Before serving, an adult removes the skewers and decides whether the hard coating is suitable. Avoid serving to young children.",
+    ],
+    cleanup:
+      "For cleanup, let the pan cool completely before soaking it in warm water. Never pour water into a pan of hot syrup.",
+  },
+];
 
 const accents = {
   blue: {
@@ -188,16 +225,95 @@ function getTodayKey() {
   return `${today.getFullYear()}-${month}-${day}`;
 }
 
-function getTodaysCheckin() {
-  try {
-    const saved = localStorage.getItem("health-matters-daily-checkin");
-    if (!saved) return null;
-    const checkin = JSON.parse(saved);
-    return checkin?.date === getTodayKey() ? checkin : null;
-  } catch (error) {
-    console.error("Could not load today's Health Matters check-in:", error);
+function normalizeCheckin(checkin) {
+  if (
+    !checkin ||
+    typeof checkin.date !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(checkin.date) ||
+    !checkin.answers ||
+    typeof checkin.answers !== "object" ||
+    Array.isArray(checkin.answers)
+  ) {
     return null;
   }
+  const answers = Object.fromEntries(
+    routineQuestions.flatMap((question) => {
+      const answer = checkin.answers[question.id];
+      return ["yes", "a-little", "not-yet"].includes(answer)
+        ? [[question.id, answer]]
+        : [];
+    }),
+  );
+  return Object.keys(answers).length > 0 ? { date: checkin.date, answers } : null;
+}
+
+function getCheckinHistory() {
+  try {
+    const saved = localStorage.getItem(checkinHistoryKey);
+    if (saved !== null) {
+      const history = JSON.parse(saved);
+      if (!Array.isArray(history)) {
+        throw new TypeError("Saved Health Matters check-in history is not a list.");
+      }
+      return history.map(normalizeCheckin).filter(Boolean);
+    }
+
+    const previousCheckin = localStorage.getItem("health-matters-daily-checkin");
+    if (!previousCheckin) return [];
+    const migratedCheckin = normalizeCheckin(JSON.parse(previousCheckin));
+    return migratedCheckin ? [migratedCheckin] : [];
+  } catch (error) {
+    console.error("Could not load Health Matters check-in history:", error);
+    return [];
+  }
+}
+
+function getTodaysCheckin() {
+  return getCheckinHistory().find((checkin) => checkin.date === getTodayKey()) || null;
+}
+
+function renderPastCheckins(container, checkins) {
+  container.replaceChildren();
+  const pastCheckins = checkins
+    .filter((checkin) => checkin.date !== getTodayKey())
+    .sort((first, second) => second.date.localeCompare(first.date));
+  if (pastCheckins.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.textContent = "No other saved days yet. Your check-ins from earlier days will appear here.";
+    container.append(emptyMessage);
+    return;
+  }
+
+  pastCheckins.forEach((checkin) => {
+    const details = document.createElement("details");
+    details.className = "past-day";
+    const summary = document.createElement("summary");
+    const dateLabel = new Date(`${checkin.date}T00:00:00`).toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const answerCount = Object.keys(checkin.answers).length;
+    summary.textContent = `${dateLabel} · ${answerCount} ${answerCount === 1 ? "answer" : "answers"}`;
+    const answerList = document.createElement("ul");
+
+    routineQuestions.forEach((question) => {
+      const answer = checkin.answers[question.id];
+      if (!answer) return;
+      const item = document.createElement("li");
+      const label = { yes: "Yes", "a-little": "A little", "not-yet": "Not yet" }[answer];
+      const prompt = document.createElement("strong");
+      const tip = document.createElement("span");
+      prompt.textContent = `${question.prompt} — ${label}`;
+      tip.textContent = question.tips[answer];
+      item.append(prompt, tip);
+      answerList.append(item);
+    });
+
+    details.append(summary, answerList);
+    container.append(details);
+  });
 }
 
 function updateRoutineTips(answers) {
@@ -390,9 +506,26 @@ function showWelcome(profile, saveError = false) {
                 </div>
               </div>
             `).join("")}
+            <section class="routine-question-page fruit-recipes-page" data-routine-page="${routineQuestionPages.length}" hidden aria-label="Fruit recipes">
+              <p class="routine-page-range">Fruit ideas</p>
+              <div class="fruit-recipes">
+                ${fruitRecipes.map((recipe) => `
+                  <article class="fruit-recipe">
+                    <h4>${recipe.title}</h4>
+                    <p>${recipe.description}</p>
+                    ${recipe.warning ? `<p class="fruit-recipe-warning"><strong>Adult supervision required:</strong> ${recipe.warning}</p>` : ""}
+                    <h5>Ingredients</h5>
+                    <ul>${recipe.ingredients.map((ingredient) => `<li>${ingredient}</li>`).join("")}</ul>
+                    <h5>Steps</h5>
+                    <ol>${recipe.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
+                    ${recipe.cleanup ? `<p class="fruit-recipe-cleanup"><strong>Safe cleanup:</strong> ${recipe.cleanup}</p>` : ""}
+                  </article>
+                `).join("")}
+              </div>
+            </section>
             <div class="routine-page-actions">
               <button type="button" class="routine-page-button" id="routine-page-back" hidden>← Back</button>
-              <span class="routine-page-count" id="routine-page-count">Page 1 of ${routineQuestionPages.length}</span>
+              <span class="routine-page-count" id="routine-page-count">Slide 1 of ${routineQuestionPages.length + 1}</span>
               <button type="button" class="routine-page-button" id="routine-page-next">Next →</button>
               <button type="submit" class="checkin-save" id="routine-page-save" hidden>${todaysCheckin ? "Update answers" : "Save check-in"}</button>
             </div>
@@ -404,6 +537,13 @@ function showWelcome(profile, saveError = false) {
           <section class="routine-tips" id="routine-tips" aria-live="polite" hidden>
             <h4>Tips based on your answers</h4>
             <ul id="routine-tip-list"></ul>
+          </section>
+          <button type="button" class="past-days-toggle" id="past-days-toggle" aria-expanded="false" aria-controls="past-days-panel">
+            See my past healthy days
+          </button>
+          <section class="past-days-panel" id="past-days-panel" aria-label="Past healthy days" hidden>
+            <p>Your saved check-ins stay on this device.</p>
+            <div id="past-days-list"></div>
           </section>
         </div>
       </section>
@@ -443,7 +583,7 @@ function showWelcome(profile, saveError = false) {
       pageBackButton.hidden = activeRoutinePage === 0;
       pageNextButton.hidden = activeRoutinePage === routinePages.length - 1;
       pageSaveButton.hidden = activeRoutinePage !== routinePages.length - 1;
-      pageCount.textContent = `Page ${activeRoutinePage + 1} of ${routinePages.length}`;
+      pageCount.textContent = `Slide ${activeRoutinePage + 1} of ${routinePages.length}`;
     };
     pageBackButton.addEventListener("click", () => showRoutinePage(activeRoutinePage - 1));
     pageNextButton.addEventListener("click", () => showRoutinePage(activeRoutinePage + 1));
@@ -473,9 +613,13 @@ function showWelcome(profile, saveError = false) {
 
       updateRoutineTips(answers);
       try {
+        const date = getTodayKey();
+        const history = getCheckinHistory().filter((checkin) => checkin.date !== date);
+        history.push({ date, answers });
+        history.sort((first, second) => first.date.localeCompare(second.date));
         localStorage.setItem(
-          "health-matters-daily-checkin",
-          JSON.stringify({ date: getTodayKey(), answers }),
+          checkinHistoryKey,
+          JSON.stringify(history),
         );
         status.textContent = "Thanks for checking in today! You can update your answers anytime. 💚";
         checkinForm.querySelector(".checkin-save").textContent = "Update answers";
@@ -488,6 +632,18 @@ function showWelcome(profile, saveError = false) {
       document.querySelector("#routine-checkin").hidden = true;
     });
   }
+  const pastDaysToggle = document.querySelector("#past-days-toggle");
+  const pastDaysPanel = document.querySelector("#past-days-panel");
+  pastDaysToggle.addEventListener("click", () => {
+    pastDaysPanel.hidden = !pastDaysPanel.hidden;
+    pastDaysToggle.setAttribute("aria-expanded", String(!pastDaysPanel.hidden));
+    pastDaysToggle.textContent = pastDaysPanel.hidden
+      ? "See my past healthy days"
+      : "Hide my past healthy days";
+    if (!pastDaysPanel.hidden) {
+      renderPastCheckins(document.querySelector("#past-days-list"), getCheckinHistory());
+    }
+  });
   document.querySelectorAll(".idea-card").forEach((button) => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".idea-card").forEach((idea) => {
