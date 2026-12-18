@@ -14,19 +14,123 @@ const cardHeading = document.querySelector("#step-title");
 let currentStep = 1;
 let editingOriginalProfile = null;
 const routineQuestions = [
-  { id: "food", prompt: "Have you had a meal or snack today?" },
-  { id: "water", prompt: "Have you had some water today?" },
-  { id: "play", prompt: "Did you get a chance to move or play?" },
-  { id: "colorful", prompt: "Did you enjoy a colorful food today?" },
-  { id: "fruit-veg", prompt: "Did you enjoy a fruit or veggie today?" },
-  { id: "breakfast", prompt: "Did you have breakfast today?" },
-  { id: "rest", prompt: "Did you get a little time to rest today?" },
-  { id: "food-fun", prompt: "Did you help choose or make a food today?" },
-  { id: "hand-wash", prompt: "Did you wash your hands before eating today?" },
-  { id: "new-flavor", prompt: "Did you try a new flavor or texture today?" },
-  { id: "slow-meal", prompt: "Did you take your time to enjoy a meal or snack?" },
-  { id: "body-cues", prompt: "Did you listen to your body when it felt hungry or full?" },
-  { id: "shared-food", prompt: "Did you share a meal or snack with someone today?" },
+  {
+    id: "food",
+    prompt: "Have you had a meal or snack today?",
+    tips: {
+      yes: "Keep enjoying regular meals and snacks with foods you like.",
+      "a-little": "If you feel hungry later, ask a grown-up for a snack you enjoy.",
+      "not-yet": "If you feel hungry, let a grown-up know so they can help find something to eat.",
+    },
+  },
+  {
+    id: "water",
+    prompt: "Have you had some water today?",
+    tips: {
+      yes: "Keep water nearby and have some when you feel thirsty.",
+      "a-little": "Try a few sips of water the next time you take a break.",
+      "not-yet": "If you feel thirsty, ask a grown-up for some water.",
+    },
+  },
+  {
+    id: "play",
+    prompt: "Did you get a chance to move or play?",
+    tips: {
+      yes: "Keep choosing movement that feels fun, like dancing or a walk.",
+      "a-little": "A little stretch or a dance to a favorite song can be fun.",
+      "not-yet": "If you feel up to it, ask someone to join you for a gentle play break.",
+    },
+  },
+  {
+    id: "colorful",
+    prompt: "Did you enjoy a colorful food today?",
+    tips: {
+      yes: "Notice which colors you enjoy; there are lots of tasty ones to explore.",
+      "a-little": "Next time, you could add a color you like to a meal or snack.",
+      "not-yet": "No rush—if you want, explore a colorful food another time.",
+    },
+  },
+  {
+    id: "fruit-veg",
+    prompt: "Did you enjoy a fruit or veggie today?",
+    tips: {
+      yes: "Enjoy a fruit or veggie you like again whenever it sounds good.",
+      "a-little": "You could pick one fruit or veggie you enjoy for another snack.",
+      "not-yet": "If you feel curious, ask a grown-up to help you explore one you like.",
+    },
+  },
+  {
+    id: "breakfast",
+    prompt: "Did you have breakfast today?",
+    tips: {
+      yes: "Enjoy breakfast in a way that works for you and your family.",
+      "a-little": "If you feel hungry later, ask a grown-up about a snack.",
+      "not-yet": "If you feel hungry, ask a grown-up what food is available.",
+    },
+  },
+  {
+    id: "rest",
+    prompt: "Did you get a little time to rest today?",
+    tips: {
+      yes: "Keep making room for little pauses when you need them.",
+      "a-little": "A quiet moment, a book, or a few calm breaths can be a nice pause.",
+      "not-yet": "When you can, ask a grown-up to help you find a calm moment to rest.",
+    },
+  },
+  {
+    id: "food-fun",
+    prompt: "Did you help choose or make a food today?",
+    tips: {
+      yes: "Keep sharing your ideas; a grown-up can help with kitchen tasks.",
+      "a-little": "You could choose a fruit, snack, or recipe idea with a grown-up.",
+      "not-yet": "If it sounds fun, ask a grown-up to help you choose or prepare a food.",
+    },
+  },
+  {
+    id: "hand-wash",
+    prompt: "Did you wash your hands before eating today?",
+    tips: {
+      yes: "Great habit—keep washing with soap and water before you eat.",
+      "a-little": "Next time before eating, wash with soap and water or ask for help.",
+      "not-yet": "Before your next meal or snack, ask a grown-up to help you wash your hands.",
+    },
+  },
+  {
+    id: "new-flavor",
+    prompt: "Did you try a new flavor or texture today?",
+    tips: {
+      yes: "Keep exploring at your own pace; it's okay if you don't like every new food.",
+      "a-little": "You can explore a new food by looking, smelling, or tasting it if you want.",
+      "not-yet": "No pressure—if you're curious another time, explore a new food with a grown-up.",
+    },
+  },
+  {
+    id: "slow-meal",
+    prompt: "Did you take your time to enjoy a meal or snack?",
+    tips: {
+      yes: "Notice what you enjoy about your food and the moment.",
+      "a-little": "If it feels comfortable, take a little pause to enjoy your next bite.",
+      "not-yet": "Next time, you can pause when you want—there's no need to rush or finish.",
+    },
+  },
+  {
+    id: "body-cues",
+    prompt: "Did you listen to your body when it felt hungry or full?",
+    tips: {
+      yes: "Keep noticing how you feel, and ask a trusted grown-up if you need help.",
+      "a-little": "You can pause and notice how your body feels; there's no right or wrong answer.",
+      "not-yet": "That's okay—your body can be hard to read sometimes. Talk with a trusted grown-up.",
+    },
+  },
+  {
+    id: "shared-food",
+    prompt: "Did you share a meal or snack with someone today?",
+    tips: {
+      yes: "Enjoy the company, and remember sharing food is always your choice.",
+      "a-little": "A meal together can be a nice way to connect, if you feel like it.",
+      "not-yet": "If you want, you could enjoy a meal or snack with someone another time.",
+    },
+  },
 ];
 
 const accents = {
@@ -87,6 +191,27 @@ function getTodaysCheckin() {
     console.error("Could not load today's Health Matters check-in:", error);
     return null;
   }
+}
+
+function updateRoutineTips(answers) {
+  const section = document.querySelector("#routine-tips");
+  const list = document.querySelector("#routine-tip-list");
+  list.replaceChildren();
+
+  routineQuestions.forEach((question) => {
+    const tip = question.tips[answers[question.id]];
+    if (!tip) return;
+
+    const item = document.createElement("li");
+    const prompt = document.createElement("strong");
+    const suggestion = document.createElement("span");
+    prompt.textContent = question.prompt;
+    suggestion.textContent = tip;
+    item.append(prompt, suggestion);
+    list.append(item);
+  });
+
+  section.hidden = list.childElementCount === 0;
 }
 
 function showStep(step) {
@@ -255,6 +380,10 @@ function showWelcome(profile, saveError = false) {
               todaysCheckin ? "You've checked in today. You can update your answers if you'd like." : ""
             }</p>
           </form>
+          <section class="routine-tips" id="routine-tips" aria-live="polite" hidden>
+            <h4>Quick tips for your picks</h4>
+            <ul id="routine-tip-list"></ul>
+          </section>
         </div>
       </section>
       <div class="idea-heading">Pick a happy bite to explore</div>
@@ -279,6 +408,16 @@ function showWelcome(profile, saveError = false) {
   });
   const checkinForm = document.querySelector("#routine-checkin-form");
   if (checkinForm) {
+    updateRoutineTips(todaysCheckin?.answers || {});
+    checkinForm.addEventListener("change", () => {
+      const answers = Object.fromEntries(
+        [...checkinForm.querySelectorAll('input[type="radio"]:checked')].map((input) => [
+          input.name,
+          input.value,
+        ]),
+      );
+      updateRoutineTips(answers);
+    });
     checkinForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const answers = Object.fromEntries(
@@ -293,6 +432,7 @@ function showWelcome(profile, saveError = false) {
         return;
       }
 
+      updateRoutineTips(answers);
       try {
         localStorage.setItem(
           "health-matters-daily-checkin",
